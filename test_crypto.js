@@ -1,4 +1,4 @@
-import { encryptText, decryptText } from './public/crypto.js';
+import { encryptText, decryptText } from './docs/crypto.js';
 
 async function runTests() {
     console.log("=== Running Cryptography Module Tests ===");

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherVault - Secure Client-Side Text Encoder & Storage</title>
+    <meta name="description" content="Securely encrypt and decrypt plain text or key-value pairs using client-side AES-256-GCM. Save encrypted files locally or generate shareable secure links.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-container">
+                <span class="logo-icon">🔒</span>
+                <h1>CipherVault</h1>
+            </div>
+            <p class="subtitle">Secure on-demand text encryption & offline file management</p>
+        </header>
+
+        <!-- Tabs Navigation (2 tabs for stateless tool) -->
+        <nav class="tabs-nav" style="grid-template-columns: repeat(2, 1fr);">
+            <button class="tab-btn active" id="tab-btn-encode">
+                <span class="tab-icon">⚡</span> Encode
+            </button>
+            <button class="tab-btn" id="tab-btn-decode">
+                <span class="tab-icon">🔓</span> Decode
+            </button>
+        </nav>
+
+        <!-- Main Content Panels -->
+        <main>
+            <!-- 1. Encode Panel -->
+            <section class="panel-card active" id="panel-encode">
+                <!-- Mode Toggle -->
+                <div class="form-group">
+                    <label>Input Format</label>
+                    <div class="mode-toggle-container">
+                        <button type="button" class="mode-toggle-btn active" id="btn-mode-text">Plain Text</button>
+                        <button type="button" class="mode-toggle-btn" id="btn-mode-kv">Key-Value Pairs</button>
+                    </div>
+                </div>
+
+                <!-- Text Mode Input -->
+                <div class="form-group" id="encode-text-group">
+                    <label for="encode-text">Plain Text Input</label>
+                    <textarea id="encode-text" placeholder="Enter the plain text you want to securely encrypt..."></textarea>
+                </div>
+
+                <!-- Key-Value Mode Input -->
+                <div class="form-group" id="encode-kv-group" style="display: none;">
+                    <label>Key-Value Editor</label>
+                    <div id="kv-inputs-container" class="kv-inputs-list">
+                        <!-- Key-Value rows dynamically added here -->
+                    </div>
+                    <button type="button" class="btn-secondary" id="btn-add-kv-row">
+                        <span>➕</span> Add Row
+                    </button>
+                </div>
+
+                <!-- Encryption Password -->
+                <div class="form-group">
+                    <label for="encode-password">Encryption Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="encode-password" placeholder="Enter a strong password/passphrase...">
+                        <button type="button" class="password-toggle" data-target="encode-password" aria-label="Toggle password visibility">👁️</button>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="btn-encrypt">
+                    <span>🔒</span> Encrypt Payload
+                </button>
+
+                <!-- Encode Result Section (Hidden initially) -->
+                <div class="result-container" id="encode-result-wrapper" style="display: none;">
+                    <div class="result-header">
+                        <span class="result-title">Encrypted Output</span>
+                        <div class="result-actions">
+                            <button class="btn-icon" id="btn-copy-cipher" title="Copy Ciphertext">📋 Copy</button>
+                            <button class="btn-icon" id="btn-share-link" title="Copy Shareable Link">🔗 Share Link</button>
+                            <button class="btn-icon" id="btn-download-cipher" title="Download Encrypted File">💾 Save File</button>
+                        </div>
+                    </div>
+                    <div class="result-content" id="encode-result-text"></div>
+                </div>
+            </section>
+
+            <!-- 2. Decode Panel -->
+            <section class="panel-card" id="panel-decode">
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label for="decode-text">Encrypted Ciphertext</label>
+                        <button type="button" class="btn-icon" id="btn-upload-cipher" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" title="Upload ciphertext from file">📂 Open File</button>
+                    </div>
+                    <textarea id="decode-text" placeholder="Paste the secure encrypted Base64Url payload here..."></textarea>
+                    <input type="file" id="decode-upload-file" accept=".json,.vault" style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <label for="decode-password">Decryption Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="decode-password" placeholder="Enter the password used to encrypt this payload...">
+                        <button type="button" class="password-toggle" data-target="decode-password" aria-label="Toggle password visibility">👁️</button>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="btn-decrypt">
+                    <span>🔓</span> Decrypt Payload
+                </button>
+
+                <!-- Decode Result Section (Hidden initially) -->
+                <div class="result-container" id="decode-result-wrapper" style="display: none;">
+                    <!-- Raw Text Viewer -->
+                    <div id="decode-raw-viewer" style="display: none; flex-direction: column; gap: 0.5rem; width: 100%;">
+                        <div class="result-header">
+                            <span class="result-title">Decrypted Plaintext</span>
+                            <div class="result-actions">
+                                <button class="btn-icon" id="btn-copy-plain" title="Copy Plaintext">📋 Copy</button>
+                            </div>
+                        </div>
+                        <div class="result-content" id="decode-result-text"></div>
+                    </div>
+
+                    <!-- Structured Key-Value Viewer -->
+                    <div id="decode-kv-viewer" style="display: none; flex-direction: column; gap: 0.75rem; width: 100%;">
+                        <div class="result-header">
+                            <span class="result-title">Decrypted Key-Values</span>
+                            <button type="button" class="btn-icon" id="btn-edit-in-encoder" title="Load this data back to Encode tab to make changes" style="font-size: 0.8rem; padding: 0.35rem 0.6rem;">✏️ Edit in Encoder</button>
+                        </div>
+                        <input type="text" id="decode-kv-search" placeholder="🔍 Search keys..." style="padding: 0.5rem 0.75rem; font-size: 0.9rem; border-radius: 8px;">
+                        <div id="decode-kv-list" class="kv-result-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto;">
+                            <!-- Dynamically injected key-value list -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notifications Area -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <!-- Footer -->
+        <footer>
+            <p>100% Stateless & Client-Side. No data is stored or transmitted to external servers. View source or run offline.</p>
+            <p style="margin-top: 0.25rem; font-size: 0.75rem; opacity: 0.6;">Built using AES-256-GCM & PBKDF2 Web Crypto API.</p>
+        </footer>
+    </div>
+
+    <!-- Script imports -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>

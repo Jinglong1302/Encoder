@@ -8,7 +8,26 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="app-container">
+    <!-- App Lock Screen Overlay -->
+    <div id="app-lock-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; width: 100%; max-width: 440px; margin: auto; gap: 1.5rem; padding: 2rem; box-sizing: border-box;">
+        <div class="panel-card active" style="width: 100%; display: flex; flex-direction: column; gap: 1.5rem; text-align: center;">
+            <div class="logo-container">
+                <span class="logo-icon" style="font-size: 3rem;">🔒</span>
+            </div>
+            <h2>CipherVault Locked</h2>
+            <p class="subtitle" style="margin-top: -0.75rem;">Enter the access code to unlock the application.</p>
+            <div class="form-group" style="text-align: left;">
+                <label for="lock-passkey">Access Code</label>
+                <input type="password" id="lock-passkey" placeholder="••••••••" style="text-align: center; letter-spacing: 0.15em; font-size: 1.25rem;">
+            </div>
+            <button class="btn-primary" id="btn-unlock-app">
+                Unlock Application
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Application Content (Hidden by default) -->
+    <div class="app-container" id="app-main-content" style="display: none;">
         <!-- Header -->
         <header>
             <div class="logo-container">
@@ -18,7 +37,7 @@
             <p class="subtitle">Secure on-demand text encryption & offline file management</p>
         </header>
 
-        <!-- Tabs Navigation (2 tabs for stateless tool) -->
+        <!-- Tabs Navigation -->
         <nav class="tabs-nav" style="grid-template-columns: repeat(2, 1fr);">
             <button class="tab-btn active" id="tab-btn-encode">
                 <span class="tab-icon">⚡</span> Encode

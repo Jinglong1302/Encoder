@@ -484,3 +484,58 @@ function handleSharedHash() {
 // Init run
 window.addEventListener('load', handleSharedHash);
 window.addEventListener('hashchange', handleSharedHash);
+
+// ----------------------------------------------------
+// APP LOCK SCREEN SECURITY (Passkey: 977909)
+// ----------------------------------------------------
+const PASSKEY_HASH = "35f1e1c0ea63fff35c1a347cb0750587742e7de71ecf9ee2e7335569837adacd"; // SHA-256 of 977909
+
+async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const lockScreen = document.getElementById('app-lock-screen');
+const mainContent = document.getElementById('app-main-content');
+const lockPasskey = document.getElementById('lock-passkey');
+const btnUnlockApp = document.getElementById('btn-unlock-app');
+
+async function checkUnlock() {
+    const input = lockPasskey.value;
+    if (!input) {
+        showToast("Please enter the access code.", "error");
+        return;
+    }
+    const inputHash = await sha256(input);
+    if (inputHash === PASSKEY_HASH) {
+        sessionStorage.setItem('ciphervault_unlocked', 'true');
+        unlockApp();
+        showToast("Welcome back! App unlocked.", "success");
+    } else {
+        showToast("Access Denied: Invalid Access Code.", "error");
+        lockPasskey.value = '';
+        lockPasskey.focus();
+    }
+}
+
+function unlockApp() {
+    lockScreen.style.display = 'none';
+    mainContent.style.display = 'flex';
+}
+
+btnUnlockApp.addEventListener('click', checkUnlock);
+lockPasskey.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkUnlock();
+});
+
+// Check session storage on load
+if (sessionStorage.getItem('ciphervault_unlocked') === 'true') {
+    unlockApp();
+} else {
+    // Focus access input
+    window.addEventListener('load', () => {
+        if (lockPasskey) lockPasskey.focus();
+    });
+}
